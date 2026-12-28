@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Study Time - Daily Mission</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eef4ff;
+  margin: 0;
+  padding: 20px;
+  color: #172554;
+}
+.container {
+  max-width: 500px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 18px;
+  box-shadow: 0 4px 15px #0002;
+}
+h1 { text-align: center; color: #14532d; }
+.mission {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  margin: 10px 0;
+  background: #f1f5f9;
+  border-radius: 10px;
+}
+.mission input {
+  width: 22px;
+  height: 22px;
+}
+.mission.done {
+  background: #dcfce7;
+  color: #166534;
+}
+button {
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #15803d;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+  margin-top: 15px;
+}
+button:disabled {
+  background: #94a3b8;
+}
+#status {
+  text-align: center;
+  margin-top: 15px;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>📚 My Study Time</h1>
+  <h2>🎯 आज का मिशन</h2>
+  <p id="today"></p>
+
+  <div id="missions"></div>
+
+  <p id="progress">0 / 5 मिशन पूरे</p>
+
+  <button id="submitBtn" onclick="submitMission()">
+    आज का मिशन सबमिट करें
+  </button>
+
+  <p id="status"></p>
+</div>
+
+<script>
+const tasks = [
+  "भौतिक विज्ञान की पढ़ाई",
+  "रसायन विज्ञान की पढ़ाई",
+  "गणित के प्रश्न हल करना",
+  "जीव विज्ञान की पढ़ाई",
+  "आज का रिवीजन करना"
+];
+
+const today = new Date().toLocaleDateString("en-CA");
+const storageKey = "myStudyTime_" + today;
+
+document.getElementById("today").textContent =
+  "तारीख: " + today;
+
+let data = JSON.parse(localStorage.getItem(storageKey)) || {
+  checked: [],
+  submitted: false
+};
+
+const missions = document.getElementById("missions");
+const submitBtn = document.getElementById("submitBtn");
+const statusText = document.getElementById("status");
+
+function save() {
+  localStorage.setItem(storageKey, JSON.stringify(data));
+}
+
+function render() {
+  missions.innerHTML = "";
+
+  tasks.forEach((task, index) => {
+    const div = document.createElement("div");
+    div.className = "mission";
+
+    if (data.checked.includes(index)) {
+      div.classList.add("done");
+    }
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = data.checked.includes(index);
+    checkbox.disabled =
+      data.submitted || data.checked.includes(index);
+
+    checkbox.addEventListener("change", () => {
+      if (!checkbox.checked || data.submitted) return;
+
+      data.checked.push(index);
+      save();
+      render();
+    });
+
+    const label = document.createElement("span");
+    label.textContent = task;
+
+    div.appendChild(checkbox);
+    div.appendChild(label);
+    missions.appendChild(div);
+  });
+
+  document.getElementById("progress").textContent =
+    data.checked.length + " / " + tasks.length + " मिशन पूरे";
+
+  submitBtn.disabled = data.submitted;
+
+  if (data.submitted) {
+    statusText.textContent = "✅ आज का मिशन सबमिट हो चुका है!";
+  } else {
+    statusText.textContent = "";
+  }
+}
+
+function submitMission() {
+  if (data.submitted) return;
+
+  if (data.checked.length !== tasks.length) {
+    alert("पहले सभी मिशन पूरे करके टिक करें!");
+    return;
+  }
+
+  data.submitted = true;
+  save();
+  render();
+}
+
+render();
+</script>
+
+</body>
+</html>
